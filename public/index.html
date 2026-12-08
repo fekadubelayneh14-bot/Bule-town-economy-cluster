@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="am" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የቡሌ ከተማ አስተዳደር ኢኮኖሚ ክላስተር | Bule Town Administration Economic Cluster</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Ethiopic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans Ethiopic', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 antialiased selection:bg-stone-900 selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden max-w-sm rounded-xl bg-stone-900 px-5 py-3.5 text-sm text-white shadow-xl transition-all">
+    <div class="flex items-center gap-3">
+      <i data-lucide="check-circle-2" class="h-5 w-5 shrink-0 text-emerald-400"></i>
+      <span id="toast-message"></span>
+    </div>
+  </div>
+
+  <!-- Fayda / FAN Entry Verification Modal -->
+  <div id="fayda-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="fade-in w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl sm:p-8">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-900 text-white">
+            <i data-lucide="shield-check" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <span data-i18n="faydaEyebrow" class="text-[11px] font-semibold uppercase tracking-wider text-stone-500"></span>
+            <h2 data-i18n="faydaTitle" class="text-lg font-bold text-stone-900"></h2>
+          </div>
+        </div>
+        <button id="fayda-lang-btn" type="button" class="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:bg-stone-100"></button>
+      </div>
+
+      <p data-i18n="faydaSubtitle" class="mt-4 text-sm leading-relaxed text-stone-600"></p>
+
+      <form id="fayda-form" class="mt-5 space-y-4">
+        <div>
+          <label for="fayda-name" data-i18n="faydaNameLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+          <input id="fayda-name" type="text" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900 focus:bg-white" />
+        </div>
+        <div>
+          <label for="fayda-fan" data-i18n="faydaFanLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+          <input id="fayda-fan" type="text" inputmode="numeric" maxlength="19" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 font-mono text-sm tracking-wider text-stone-900 outline-hidden transition focus:border-stone-900 focus:bg-white" />
+          <p data-i18n="faydaHint" class="mt-1.5 text-xs text-stone-500"></p>
+          <p id="fayda-error" class="mt-1.5 hidden text-xs font-medium text-red-600"></p>
+        </div>
+        <button type="submit" data-i18n="faydaSubmitBtn" class="w-full rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800"></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Consolidated Report Modal -->
+  <div id="compiled-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/50 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="fade-in flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl sm:p-8">
+      <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-4">
+        <div>
+          <span data-i18n="compiledEyebrow" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></span>
+          <h3 data-i18n="compiledTitle" class="mt-1 text-xl font-bold text-stone-900"></h3>
+        </div>
+        <button id="close-compiled-btn" type="button" class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700" aria-label="Close">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="compiled-body" class="mt-4 flex-1 space-y-4 overflow-y-auto pr-1 text-sm text-stone-700"></div>
+      <div class="mt-5 flex flex-wrap justify-end gap-3 border-t border-stone-100 pt-4">
+        <button id="copy-compiled-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-800 transition hover:bg-stone-100">
+          <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+          <span data-i18n="copyCompiledBtn"></span>
+        </button>
+        <button id="close-compiled-secondary" type="button" data-i18n="modalClose" class="rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service Detail Modal -->
+  <div id="service-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/50 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="fade-in w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl sm:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="modal-icon-wrap" class="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-100 text-stone-800"></div>
+          <div>
+            <span id="modal-category" class="text-xs font-medium uppercase tracking-wider text-stone-500"></span>
+            <h3 id="modal-title" class="text-xl font-semibold text-stone-900"></h3>
+          </div>
+        </div>
+        <button id="close-modal-btn" type="button" class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700" aria-label="Close">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <p id="modal-description" class="mt-4 text-sm leading-relaxed text-stone-600"></p>
+      <div class="mt-5 rounded-xl bg-stone-50 p-4">
+        <h4 id="modal-highlights-label" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></h4>
+        <ul id="modal-highlights" class="mt-2.5 space-y-2 text-sm text-stone-700"></ul>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="modal-close-secondary" type="button" class="rounded-xl border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100"></button>
+        <a href="#contact" id="modal-request-btn" class="rounded-xl bg-stone-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-800"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 border-b border-stone-200/80 bg-stone-50/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <a href="#home" class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-stone-900 text-white">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 17.5h7"></path>
+            <path d="M17.5 14v7"></path>
+          </svg>
+        </div>
+        <span data-i18n="brandName" class="text-base font-semibold tracking-tight text-stone-900"></span>
+      </a>
+
+      <nav class="hidden items-center gap-5 text-sm font-medium text-stone-600 lg:flex">
+        <a href="#home" data-i18n="navHome" class="transition hover:text-stone-900"></a>
+        <a href="#services" data-i18n="navServices" class="transition hover:text-stone-900"></a>
+        <a href="#about" data-i18n="navAbout" class="transition hover:text-stone-900"></a>
+        <a href="#team" data-i18n="navTeam" class="transition hover:text-stone-900"></a>
+        <a href="#reports" data-i18n="navReports" class="transition hover:text-stone-900"></a>
+        <a href="#citizen-services" data-i18n="navCitizen" class="transition hover:text-stone-900"></a>
+        <a href="#contact" data-i18n="navContact" class="transition hover:text-stone-900"></a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="fayda-lock-btn" type="button" class="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100" title="Lock / Switch Visitor">
+          <i data-lucide="shield-check" class="h-3.5 w-3.5 text-emerald-600"></i>
+          <span id="fayda-badge-text"></span>
+          <i data-lucide="log-out" class="ml-1 h-3 w-3 text-emerald-700"></i>
+        </button>
+        <button id="lang-toggle" type="button" class="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-800 shadow-2xs transition hover:border-stone-400 hover:bg-stone-100">
+          <i data-lucide="globe" class="h-3.5 w-3.5 text-stone-500"></i>
+          <span id="lang-toggle-text">English</span>
+        </button>
+        <button id="mobile-menu-btn" type="button" class="rounded-lg border border-stone-200 bg-white p-2 text-stone-700 transition hover:bg-stone-100 lg:hidden" aria-label="Menu">
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden border-t border-stone-200 bg-white px-4 py-4 lg:hidden">
+      <div class="flex flex-col space-y-3 text-sm font-medium text-stone-700">
+        <a href="#home" data-i18n="navHome" class="mobile-nav-link py-1 hover:text-stone-900"></a>
+        <a href="#services" data-i18n="navServices" class="mobile-nav-link py-1 hover:text-stone-900"></a>
+        <a href="#about" data-i18n="navAbout" class="mobile-nav-link py-1 hover:text-stone-900"></a>
+        <a href="#team" data-i18n="navTeam" class="mobile-nav-link py-1 hover:text-stone-900"></a>
+        <a href="#reports" data-i18n="navReports" class="mobile-nav-link py-1 hover:text-stone-900"></a>
+        <a href="#citizen-services" data-i18n="navCitizen" class="mobile-nav-link py-1 hover:text-stone-900"></a>
+        <a href="#contact" data-i18n="navContact" class="mobile-nav-link py-1 hover:text-stone-900"></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="home" class="relative overflow-hidden border-b border-stone-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+        <div class="grid items-center gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-7">
+            <span data-i18n="heroBadge" class="inline-flex items-center rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-medium text-stone-600"></span>
+            <h1 data-i18n="heroTitle" class="mt-5 text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl sm:leading-tight"></h1>
+            <p data-i18n="heroSubtitle" class="mt-5 max-w-2xl text-base leading-relaxed text-stone-600 sm:text-lg"></p>
+            <div class="mt-8 flex flex-wrap items-center gap-3.5">
+              <a href="#services" data-i18n="heroPrimaryCta" class="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-6 py-3 text-sm font-medium text-white transition hover:bg-stone-800"></a>
+              <a href="#contact" data-i18n="heroSecondaryCta" class="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-6 py-3 text-sm font-medium text-stone-800 transition hover:bg-stone-50"></a>
+            </div>
+          </div>
+
+          <!-- Minimalist Architectural Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-8">
+              <div class="flex items-center justify-between border-b border-stone-200 pb-4">
+                <span data-i18n="quickInfoTitle" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></span>
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                  <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                  <span data-i18n="statusOpen"></span>
+                </span>
+              </div>
+              <dl class="mt-5 space-y-4 text-sm">
+                <div class="flex items-start gap-3">
+                  <i data-lucide="clock" class="mt-0.5 h-4 w-4 shrink-0 text-stone-500"></i>
+                  <div>
+                    <dt data-i18n="hoursLabel" class="font-medium text-stone-900"></dt>
+                    <dd data-i18n="hoursValue" class="text-stone-600"></dd>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <i data-lucide="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-stone-500"></i>
+                  <div>
+                    <dt data-i18n="locationLabel" class="font-medium text-stone-900"></dt>
+                    <dd data-i18n="locationValue" class="text-stone-600"></dd>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <i data-lucide="phone" class="mt-0.5 h-4 w-4 shrink-0 text-stone-500"></i>
+                  <div>
+                    <dt data-i18n="phoneLabel" class="font-medium text-stone-900"></dt>
+                    <dd data-i18n="phoneValue" class="text-stone-600"></dd>
+                  </div>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div>
+          <span data-i18n="servicesEyebrow" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></span>
+          <h2 data-i18n="servicesTitle" class="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"></h2>
+          <p data-i18n="servicesSubtitle" class="mt-2 max-w-xl text-sm text-stone-600 sm:text-base"></p>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="service-filters" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="services-grid" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- About & FAQ Section -->
+    <section id="about" class="border-y border-stone-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <div class="grid gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <span data-i18n="aboutEyebrow" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></span>
+            <h2 data-i18n="aboutTitle" class="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"></h2>
+            <p data-i18n="aboutBody" class="mt-4 text-sm leading-relaxed text-stone-600 sm:text-base"></p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-2">
+              <div class="rounded-xl border border-stone-200 bg-stone-50 p-5">
+                <i data-lucide="target" class="h-5 w-5 text-stone-700"></i>
+                <h3 data-i18n="missionTitle" class="mt-3 text-sm font-semibold text-stone-900"></h3>
+                <p data-i18n="missionDesc" class="mt-1.5 text-xs leading-relaxed text-stone-600"></p>
+              </div>
+              <div class="rounded-xl border border-stone-200 bg-stone-50 p-5">
+                <i data-lucide="compass" class="h-5 w-5 text-stone-700"></i>
+                <h3 data-i18n="visionTitle" class="mt-3 text-sm font-semibold text-stone-900"></h3>
+                <p data-i18n="visionDesc" class="mt-1.5 text-xs leading-relaxed text-stone-600"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Accordion -->
+          <div class="lg:col-span-6">
+            <span data-i18n="faqEyebrow" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></span>
+            <h3 data-i18n="faqTitle" class="mt-2 text-xl font-bold tracking-tight text-stone-900"></h3>
+            <div id="faq-list" class="mt-6 divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-stone-50/50"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leadership / Roles Section -->
+    <section id="team" class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <div class="max-w-xl">
+        <span data-i18n="teamEyebrow" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></span>
+        <h2 data-i18n="teamTitle" class="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"></h2>
+        <p data-i18n="teamSubtitle" class="mt-2 text-sm text-stone-600 sm:text-base"></p>
+      </div>
+      <div id="team-grid" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"></div>
+    </section>
+
+    <!-- Periodic Reports Portal Section -->
+    <section id="reports" class="border-t border-stone-200 bg-stone-50">
+      <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span data-i18n="reportsEyebrow" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></span>
+            <h2 data-i18n="reportsTitle" class="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"></h2>
+            <p data-i18n="reportsSubtitle" class="mt-2 max-w-2xl text-sm text-stone-600 sm:text-base"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 self-start">
+            <button id="open-compiled-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800">
+              <i data-lucide="layers" class="h-4 w-4"></i>
+              <span data-i18n="viewCompiledBtn"></span>
+            </button>
+            <button id="export-reports-btn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-800 transition hover:bg-stone-100">
+              <i data-lucide="download" class="h-4 w-4 text-stone-500"></i>
+              <span data-i18n="exportCsv"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Consolidated Summary & Unit Matrix -->
+        <div class="mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-7">
+          <div class="flex flex-col justify-between gap-4 border-b border-stone-100 pb-5 sm:flex-row sm:items-center">
+            <div>
+              <h3 data-i18n="consolidationHeading" class="text-base font-semibold text-stone-900"></h3>
+              <p data-i18n="consolidationSub" class="mt-0.5 text-xs text-stone-500"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="consolidation-period-filter" class="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 outline-hidden focus:border-stone-900"></select>
+            </div>
+          </div>
+
+          <div id="consolidation-kpis" class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+
+          <div class="mt-6 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-stone-200 text-stone-500">
+                  <th data-i18n="colUnit" class="pb-2.5 pr-4 font-semibold uppercase tracking-wider"></th>
+                  <th data-i18n="colCount" class="pb-2.5 pr-4 font-semibold uppercase tracking-wider"></th>
+                  <th data-i18n="colLatest" class="pb-2.5 pr-4 font-semibold uppercase tracking-wider"></th>
+                  <th data-i18n="colStatus" class="pb-2.5 font-semibold uppercase tracking-wider"></th>
+                </tr>
+              </thead>
+              <tbody id="consolidation-table-body" class="divide-y divide-stone-100 text-stone-700"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-8 grid gap-8 lg:grid-cols-12">
+          <!-- Report Submission Form -->
+          <div class="lg:col-span-5">
+            <form id="report-form" class="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-7">
+              <h3 data-i18n="reportFormHeading" class="text-base font-semibold text-stone-900"></h3>
+              <div class="mt-5 space-y-4">
+                <div>
+                  <label for="report-unit" data-i18n="reportUnitLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <select id="report-unit" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900 focus:bg-white"></select>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="report-period" data-i18n="reportPeriodLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                    <select id="report-period" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900 focus:bg-white"></select>
+                  </div>
+                  <div>
+                    <label for="report-submitter" data-i18n="reportSubmitterLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                    <input id="report-submitter" type="text" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900 focus:bg-white" />
+                  </div>
+                </div>
+                <div>
+                  <label for="report-title" data-i18n="reportTitleLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <input id="report-title" type="text" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900 focus:bg-white" />
+                </div>
+                <div>
+                  <label for="report-summary" data-i18n="reportSummaryLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <textarea id="report-summary" rows="3" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900 focus:bg-white"></textarea>
+                </div>
+                <div>
+                  <label for="report-file" data-i18n="reportFileLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <input id="report-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" class="mt-1.5 block w-full rounded-xl border border-dashed border-stone-300 bg-stone-50 px-3.5 py-2 text-xs text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-stone-800" />
+                </div>
+                <button type="submit" data-i18n="reportSubmitBtn" class="w-full rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800"></button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Submitted Reports Tracker -->
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-7">
+              <div class="flex flex-col justify-between gap-4 border-b border-stone-100 pb-5 sm:flex-row sm:items-center">
+                <div>
+                  <h3 data-i18n="submittedReportsHeading" class="text-base font-semibold text-stone-900"></h3>
+                  <p id="reports-count-label" class="mt-0.5 text-xs text-stone-500"></p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="report-filter-unit" class="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 outline-hidden focus:border-stone-900"></select>
+                </div>
+              </div>
+
+              <div id="reports-list" class="mt-5 space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Citizen Services: Appointments, Grievances & Public Notices -->
+    <section id="citizen-services" class="border-t border-stone-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <span data-i18n="citizenEyebrow" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></span>
+            <h2 data-i18n="citizenTitle" class="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"></h2>
+            <p data-i18n="citizenSubtitle" class="mt-2 max-w-2xl text-sm text-stone-600 sm:text-base"></p>
+          </div>
+          <div id="citizen-tabs" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Tab 1: Appointment Booking -->
+        <div id="panel-appointment" class="mt-10 grid gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <form id="appointment-form" class="rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-7">
+              <h3 data-i18n="aptFormHeading" class="text-base font-semibold text-stone-900"></h3>
+              <div class="mt-5 space-y-4">
+                <div>
+                  <label for="apt-unit" data-i18n="aptUnitLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <select id="apt-unit" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900"></select>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="apt-date" data-i18n="aptDateLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                    <input id="apt-date" type="date" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900" />
+                  </div>
+                  <div>
+                    <label for="apt-slot" data-i18n="aptSlotLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                    <select id="apt-slot" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900"></select>
+                  </div>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="apt-name" data-i18n="aptNameLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                    <input id="apt-name" type="text" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900" />
+                  </div>
+                  <div>
+                    <label for="apt-phone" data-i18n="aptPhoneLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                    <input id="apt-phone" type="tel" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900" />
+                  </div>
+                </div>
+                <div>
+                  <label for="apt-purpose" data-i18n="aptPurposeLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <textarea id="apt-purpose" rows="2" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900"></textarea>
+                </div>
+                <button type="submit" data-i18n="aptSubmitBtn" class="w-full rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800"></button>
+              </div>
+            </form>
+          </div>
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-7">
+              <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+                <h3 data-i18n="aptListHeading" class="text-base font-semibold text-stone-900"></h3>
+                <span id="apt-count-badge" class="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700">0</span>
+              </div>
+              <div id="apt-list" class="mt-4 space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Grievance / Complaint Portal -->
+        <div id="panel-grievance" class="mt-10 hidden grid-cols-1 gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <form id="grievance-form" class="rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-7">
+              <h3 data-i18n="grvFormHeading" class="text-base font-semibold text-stone-900"></h3>
+              <div class="mt-5 space-y-4">
+                <div>
+                  <label for="grv-unit" data-i18n="grvUnitLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <select id="grv-unit" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900"></select>
+                </div>
+                <div>
+                  <label for="grv-category" data-i18n="grvCatLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <select id="grv-category" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900"></select>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="grv-name" data-i18n="grvNameLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                    <input id="grv-name" type="text" class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900" />
+                  </div>
+                  <div>
+                    <label for="grv-phone" data-i18n="grvPhoneLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                    <input id="grv-phone" type="tel" class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900" />
+                  </div>
+                </div>
+                <div>
+                  <label for="grv-details" data-i18n="grvDetailsLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <textarea id="grv-details" rows="3" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900"></textarea>
+                </div>
+                <button type="submit" data-i18n="grvSubmitBtn" class="w-full rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800"></button>
+              </div>
+            </form>
+          </div>
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-7">
+              <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+                <h3 data-i18n="grvListHeading" class="text-base font-semibold text-stone-900"></h3>
+                <span id="grv-count-badge" class="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700">0</span>
+              </div>
+              <div id="grv-list" class="mt-4 space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Official Notices & Tenders -->
+        <div id="panel-notices" class="mt-10 hidden grid-cols-1 gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <form id="notice-form" class="rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-7">
+              <h3 data-i18n="noticeFormHeading" class="text-base font-semibold text-stone-900"></h3>
+              <div class="mt-5 space-y-4">
+                <div>
+                  <label for="notice-unit" data-i18n="noticeUnitLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <select id="notice-unit" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900"></select>
+                </div>
+                <div>
+                  <label for="notice-title" data-i18n="noticeTitleLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <input id="notice-title" type="text" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900" />
+                </div>
+                <div>
+                  <label for="notice-body" data-i18n="noticeBodyLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <textarea id="notice-body" rows="3" required class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-hidden focus:border-stone-900"></textarea>
+                </div>
+                <button type="submit" data-i18n="noticeSubmitBtn" class="w-full rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800"></button>
+              </div>
+            </form>
+          </div>
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-7">
+              <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+                <h3 data-i18n="noticeListHeading" class="text-base font-semibold text-stone-900"></h3>
+                <span id="notice-count-badge" class="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700">0</span>
+              </div>
+              <div id="notice-list" class="mt-4 space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="border-t border-stone-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <div class="grid gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <span data-i18n="contactEyebrow" class="text-xs font-semibold uppercase tracking-wider text-stone-500"></span>
+            <h2 data-i18n="contactTitle" class="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"></h2>
+            <p data-i18n="contactSubtitle" class="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base"></p>
+
+            <div class="mt-8 space-y-5 text-sm">
+              <div class="flex items-start gap-3.5">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700">
+                  <i data-lucide="map-pin" class="h-4 w-4"></i>
+                </div>
+                <div>
+                  <div data-i18n="locationLabel" class="font-medium text-stone-900"></div>
+                  <div data-i18n="locationValue" class="text-stone-600"></div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3.5">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700">
+                  <i data-lucide="mail" class="h-4 w-4"></i>
+                </div>
+                <div>
+                  <div data-i18n="emailLabel" class="font-medium text-stone-900"></div>
+                  <div data-i18n="emailValue" class="text-stone-600"></div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3.5">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700">
+                  <i data-lucide="phone" class="h-4 w-4"></i>
+                </div>
+                <div>
+                  <div data-i18n="phoneLabel" class="font-medium text-stone-900"></div>
+                  <div data-i18n="phoneValue" class="text-stone-600"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <form id="contact-form" class="rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-8">
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="full-name" data-i18n="formNameLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <input id="full-name" type="text" required class="mt-2 w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900" />
+                </div>
+                <div>
+                  <label for="contact-info" data-i18n="formEmailLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                  <input id="contact-info" type="text" required class="mt-2 w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900" />
+                </div>
+              </div>
+
+              <div class="mt-5">
+                <label for="service-select" data-i18n="formServiceLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                <select id="service-select" class="mt-2 w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900"></select>
+              </div>
+
+              <div class="mt-5">
+                <label for="message-box" data-i18n="formMessageLabel" class="block text-xs font-semibold uppercase tracking-wider text-stone-600"></label>
+                <textarea id="message-box" rows="4" required class="mt-2 w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-stone-900 outline-hidden transition focus:border-stone-900"></textarea>
+              </div>
+
+              <div class="mt-6 flex items-center justify-between gap-4">
+                <span data-i18n="formNote" class="text-xs text-stone-500"></span>
+                <button type="submit" data-i18n="formSubmit" class="rounded-xl bg-stone-900 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-stone-800"></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200 bg-stone-50">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-stone-500 sm:flex-row sm:px-6">
+      <div data-i18n="footerCopy"></div>
+      <div class="flex items-center gap-6">
+        <a href="#home" data-i18n="navHome" class="hover:text-stone-900"></a>
+        <a href="#services" data-i18n="navServices" class="hover:text-stone-900"></a>
+        <a href="#about" data-i18n="navAbout" class="hover:text-stone-900"></a>
+        <a href="#reports" data-i18n="navReports" class="hover:text-stone-900"></a>
+        <a href="#citizen-services" data-i18n="navCitizen" class="hover:text-stone-900"></a>
+        <a href="#contact" data-i18n="navContact" class="hover:text-stone-900"></a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      am: {
+        langButton: "English",
+        brandName: "ቡሌ ከተማ አስተዳደር | ኢኮኖሚ ክላስተር",
+        navHome: "መነሻ",
+        navServices: "አገልግሎቶች",
+        navAbout: "ስለ ክላስተሩ",
+        navTeam: "አመራር",
+        navReports: "ሪፖርት",
+        navCitizen: "ቀጠሮና ቅሬታ",
+        navContact: "ያግኙን",
+        heroBadge: "የቡሌ ከተማ አስተዳደር • ጌዴኦ ዞን",
+        heroTitle: "የቡሌ ከተማ አስተዳደር ኢኮኖሚ ክላስተር",
+        heroSubtitle: "የከተማዋን ኢኮኖሚያዊ እድገት፣ የንግድና ኢንቨስትመንት እንቅስቃሴ፣ የሥራ ዕድል ፈጠራ እና የገቢ አሰባሰብ አገልግሎቶችን በቅንጅት እና በግልጽነት እንመራለን።",
+        heroPrimaryCta: "አገልግሎቶችን ይመልከቱ",
+        heroSecondaryCta: "ያግኙን",
+        quickInfoTitle: "የቢሮ መረጃ",
+        statusOpen: "ክፍት ነው",
+        hoursLabel: "የሥራ ሰዓት",
+        hoursValue: "ሰኞ - አርብ፡ 2:30 - 11:30",
+        locationLabel: "አድራሻ",
+        locationValue: "ቡሌ ከተማ፣ ጌዴኦ ዞን፣ ደቡብ ኢትዮጵያ",
+        phoneLabel: "ስልክ",
+        phoneValue: "0916785863",
+        emailLabel: "ኢሜይል",
+        emailValue: "fekadubelayneh14@gmail.com",
+        servicesEyebrow: "የክላስተሩ ሴክተሮች",
+        servicesTitle: "በኢኮኖሚ ክላስተር ስር የሚገኙ 7 ዩኒቶች",
+        servicesSubtitle: "እያንዳንዱን ዩኒት በምድብ በማጣራት ወይም 'ዝርዝር ይመልከቱ' የሚለውን በመጫን የሚሰጡትን አገልግሎቶች ይመልከቱ።",
+        aboutEyebrow: "ስለ ኢኮኖሚ ክላስተሩ",
+        aboutTitle: "ለቡሌ ከተማ ዘላቂ የኢኮኖሚ ልማት በቅንጅት እንሰራለን",
+        aboutBody: "የቡሌ ከተማ አስተዳደር ኢኮኖሚ ክላስተር በከተማዋ ውስጥ ጤናማ የንግድ ውድድርን ለማስፈን፣ ኢንቨስትመንትን ለመሳብ፣ አነስተኛና መካከለኛ ኢንተርፕራይዞችን ለመደገፍ እና የከተማዋን ገቢ በአግባቡ ለማስተዳደር የተደራጀ የአስተዳደር ዘርፍ ነው።",
+        missionTitle: "ተልዕኮ",
+        missionDesc: "በቴክኖሎጂ እና በመልካም አስተዳደር የተደገፈ ቀልጣፋ የንግድ፣ ኢንቨስትመንትና ፋይናንስ አገልግሎት ለነዋሪዎችና ባለሀብቶች መስጠት።",
+        visionTitle: "ራዕይ",
+        visionDesc: "ቡሌ ከተማን የንግድ፣ የኢንቨስትመንት እና የሥራ ዕድል ፈጠራ ማዕከል ማድረግ።",
+        faqEyebrow: "ተደጋጋሚ ጥያቄዎች",
+        faqTitle: "ብዙ ጊዜ የሚጠየቁ ጥያቄዎች",
+        teamEyebrow: "አደረጃጀት",
+        teamTitle: "የክላስተሩ አመራር እና የሥራ ክፍሎች",
+        teamSubtitle: "የቡሌ ከተማ አስተዳደር ኢኮኖሚ ክላስተርን የሚመሩ ዋና ዋና የኃላፊነት ቦታዎች።",
+        contactEyebrow: "መልዕክት ይላኩ",
+        contactTitle: "ያግኙን ወይም ቀጠሮ ይያዙ",
+        contactSubtitle: "ከንግድ ፈቃድ፣ ኢንቨስትመንት፣ ኢንተርፕራይዝ ወይም ገቢዎች ጋር የተያያዘ ጥያቄ ካለዎት ከታች ያለውን ቅጽ ይሙሉ።",
+        formNameLabel: "ሙሉ ስም",
+        formNamePlaceholder: "ስምዎን ያስገቡ",
+        formEmailLabel: "ኢሜይል ወይም ስልክ",
+        formEmailPlaceholder: "name@example.com / 09...",
+        formServiceLabel: "የሚፈልጉት አገልግሎት",
+        formMessageLabel: "መልዕክት",
+        formMessagePlaceholder: "ጥያቄዎን ወይም መልዕክትዎን እዚህ ይጻፉ...",
+        formNote: "በመደበኛ የሥራ ሰዓት ውስጥ ምላሽ እንሰጣለን።",
+        formSubmit: "መልዕክት ላክ",
+        toastSuccess: "መልዕክትዎ በተሳካ ሁኔታ ተልኳል! የቡሌ ከተማ ኢኮኖሚ ክላስተር በቅርቡ ምላሽ ይሰጥዎታል።",
+        modalHighlights: "ዋና ዋና ነጥቦች",
+        modalClose: "ዝጋ",
+        modalRequest: "አገልግሎቱን ይጠይቁ",
+        learnMore: "ዝርዝር ይመልከቱ",
+        reportsEyebrow: "የወቅታዊ ሪፖርት ማስገቢያ",
+        reportsTitle: "የሥራ ክፍሎች ሪፖርት ማስገቢያ ቦታ",
+        reportsSubtitle: "እያንዳንዱ ዩኒት ሳምንታዊ፣ ወርሃዊ፣ የሩብ ዓመት እና ዓመታዊ ሪፖርቶችን እዚህ ማስገባትና መከታተል ይችላል።",
+        exportCsv: "CSV አውርድ",
+        viewCompiledBtn: "የተጠናቀረ ሪፖርት ይመልከቱ",
+        consolidationHeading: "የተለያዩ ሥራ ክፍሎች ሪፖርት ማጠናቀሪያ",
+        consolidationSub: "ከሁሉም ዩኒቶች የገቡ ሪፖርቶችን አንድ ላይ በወቅት እና በዩኒት ይከታተሉ።",
+        allPeriods: "ሁሉም ወቅቶች",
+        colUnit: "የሥራ ክፍል (ዩኒት)",
+        colCount: "ብዛት",
+        colLatest: "የመጨረሻ ሪፖርት",
+        colStatus: "ሁኔታ",
+        statusSubmitted: "ገብቷል",
+        statusPending: "በመጠባበቅ ላይ",
+        kpiTotal: "ጠቅላላ ሪፖርቶች",
+        kpiUnits: "ሪፖርት ያስገቡ ዩኒቶች",
+        kpiMonthly: "ወርሃዊ ሪፖርቶች",
+        kpiQuarterly: "የሩብ ዓመት ሪፖርቶች",
+        compiledEyebrow: "የተጠናቀረ ሰነድ",
+        compiledTitle: "የቡሌ ከተማ ኢኮኖሚ ክላስተር የተጠናቀረ ሪፖርት",
+        copyCompiledBtn: "ጽሑፉን ቅዳ",
+        copySuccessToast: "የተጠናቀረው ሪፖርት ተቀድቷል!",
+        citizenEyebrow: "የዜጎች እና የባለጉዳዮች አገልግሎት",
+        citizenTitle: "ቀጠሮ መያዣ፣ ቅሬታ ማስገቢያ እና ማስታወቂያዎች",
+        citizenSubtitle: "ከሚመለከተው ዩኒት ጋር ቀጠሮ ይያዙ፣ ቅሬታ ወይም ጥቆማ ያቅርቡ፣ ወይም የክላስተሩን ይፋዊ ማስታወቂያዎች ይከታተሉ።",
+        tabAppointment: "ቀጠሮ መያዣ",
+        tabGrievance: "ቅሬታ ማስገቢያ",
+        tabNotices: "ማስታወቂያዎች",
+        aptFormHeading: "አዲስ ቀጠሮ ይያዙ",
+        aptUnitLabel: "የሚፈለገው ዩኒት",
+        aptDateLabel: "ቀን",
+        aptSlotLabel: "የሰዓት ክፍል",
+        aptNameLabel: "ሙሉ ስም",
+        aptPhoneLabel: "ስልክ ቁጥር",
+        aptPurposeLabel: "የቀጠሮው ጉዳይ",
+        aptSubmitBtn: "ቀጠሮ ያዝ",
+        aptListHeading: "የተያዙ ቀጠሮዎች",
+        aptEmpty: "እስካሁን የተያዘ ቀጠሮ የለም — ከጎን ባለው ቅጽ ቀጠሮ መያዝ ይችላሉ።",
+        aptToastSuccess: "ቀጠሮዎ በተሳካ ሁኔታ ተይዟል!",
+        grvFormHeading: "ቅሬታ ወይም አስተያየት ያስገቡ",
+        grvUnitLabel: "ቅሬታው የሚመለከተው ዩኒት",
+        grvCatLabel: "የቅሬታው ዓይነት",
+        grvNameLabel: "ስም (አማራጭ)",
+        grvPhoneLabel: "ስልክ (አማራጭ)",
+        grvDetailsLabel: "የቅሬታው ዝርዝር",
+        grvSubmitBtn: "ቅሬታ አስገባ",
+        grvListHeading: "የገቡ ቅሬታዎች መከታተያ",
+        grvEmpty: "እስካሁን የገባ ቅሬታ የለም።",
+        grvToastSuccess: "ቅሬታዎ ተመዝግቧል! የመከታተያ ቁጥር ተሰጥቷል።",
+        grvStatusReceived: "ተቀብለናል (በመታየት ላይ)",
+        noticeFormHeading: "አዲስ ማስታወቂያ ለጥፍ",
+        noticeUnitLabel: "አውጪው ዩኒት",
+        noticeTitleLabel: "የማስታወቂያ ርዕስ",
+        noticeBodyLabel: "የማስታወቂያ ዝርዝር",
+        noticeSubmitBtn: "ማስታወቂያ አውጣ",
+        noticeListHeading: "የክላስተሩ ማስታወቂያዎች",
+        noticeEmpty: "እስካሁን የወጣ ማስታወቂያ የለም — ከጎን ባለው ቅጽ አዲስ ማስታወቂያ መለጠፍ ይቻላል።",
+        noticeToastSuccess: "ማስታወቂያው በተሳካ ሁኔታ ወጥቷል!",
+        reportFormHeading: "አዲስ ሪፖርት ያስገቡ",
+        reportUnitLabel: "የሥራ ክፍል (ዩኒት)",
+        reportPeriodLabel: "የሪፖርት ወቅት",
+        reportSubmitterLabel: "አቅራቢው ስም",
+        reportSubmitterPlaceholder: "ስምዎን ያስገቡ",
+        reportTitleLabel: "የሪፖርት ርዕስ",
+        reportTitlePlaceholder: "ለምሳሌ፡ የህዳር ወር የሥራ አፈጻጸም",
+        reportSummaryLabel: "ዋና ዋና ክንውኖች / ማጠቃለያ",
+        reportSummaryPlaceholder: "ዋና ዋና የተከናወኑ ተግባራትን በአጭሩ ይጻፉ...",
+        reportFileLabel: "የሪፖርት ሰነድ ማያያዣ (አማራጭ)",
+        reportSubmitBtn: "ሪፖርት አስገባ",
+        submittedReportsHeading: "የገቡ ሪፖርቶች",
+        reportsEmpty: "እስካሁን የገባ ሪፖርት የለም — የመጀመሪያውን ሪፖርት ከጎን ባለው ቅጽ ያስገቡ።",
+        reportToastSuccess: "ሪፖርቱ በተሳካ ሁኔታ ገብቷል!",
+        reportToastEmptyExport: "ለማውረድ የገባ ሪፖርት የለም።",
+        reportAllUnits: "ሁሉም ዩኒቶች",
+        reportDeleteBtn: "አጥፋ",
+        faydaEyebrow: "የመግቢያ ማረጋገጫ",
+        faydaTitle: "የፋይዳ መታወቂያ (FAN) ያስገቡ",
+        faydaSubtitle: "ወደ የቡሌ ከተማ አስተዳደር ኢኮኖሚ ክላስተር ድረ-ገጽ ለመግባት እባክዎ ስምዎን እና የፋይዳ መለያ ቁጥርዎን (FAN) ያስገቡ።",
+        faydaNameLabel: "ሙሉ ስም",
+        faydaNamePlaceholder: "ሙሉ ስምዎን ያስገቡ",
+        faydaFanLabel: "የፋይዳ ቁጥር (FAN)",
+        faydaFanPlaceholder: "1234 5678 9012 3456",
+        faydaHint: "ባለ 16 አሃዝ FAN ወይም ባለ 12 አሃዝ FIN ቁጥር (ቁጥሮች ብቻ) ያስገቡ።",
+        faydaInvalidError: "እባክዎ ትክክለኛ ባለ 12 ወይም 16 አሃዝ የፋይዳ (FAN/FIN) ቁጥር ያስገቡ።",
+        faydaSubmitBtn: "አረጋግጥና ግባ",
+        faydaToastVerified: "የፋይዳ መታወቂያዎ ተረጋግጧል! እንኳን በደህና መጡ።",
+        footerCopy: "© 2026 የቡሌ ከተማ አስተዳደር ኢኮኖሚ ክላስተር — መብቱ በህግ የተጠበቀ ነው።"
+      },
+      en: {
+        langButton: "አማርኛ",
+        brandName: "Bule Town | Economic Cluster",
+        navHome: "Home",
+        navServices: "Services",
+        navAbout: "About",
+        navTeam: "Leadership",
+        navReports: "Reports",
+        navCitizen: "Appointments & Complaints",
+        navContact: "Contact",
+        heroBadge: "Bule Town Administration • Gedeo Zone",
+        heroTitle: "Bule Town Administration Economic Cluster",
+        heroSubtitle: "Coordinating local economic growth, trade and investment facilitation, enterprise development, and municipal revenue services with transparency and efficiency.",
+        heroPrimaryCta: "Explore Services",
+        heroSecondaryCta: "Contact Us",
+        quickInfoTitle: "Office Information",
+        statusOpen: "Open Today",
+        hoursLabel: "Working Hours",
+        hoursValue: "Mon - Fri: 8:30 AM - 5:30 PM",
+        locationLabel: "Address",
+        locationValue: "Bule Town, Gedeo Zone, South Ethiopia",
+        phoneLabel: "Phone",
+        phoneValue: "0916785863",
+        emailLabel: "Email",
+        emailValue: "fekadubelayneh14@gmail.com",
+        servicesEyebrow: "Cluster Sectors",
+        servicesTitle: "7 Sector Units Under the Economic Cluster",
+        servicesSubtitle: "Filter by sector group or click View Details on any unit to see its core services.",
+        aboutEyebrow: "About the Cluster",
+        aboutTitle: "Driving Sustainable Local Economic Growth in Bule",
+        aboutBody: "The Bule Town Administration Economic Cluster coordinates key economic sectors to foster fair trade, attract investment, support micro and small enterprises, and manage municipal finance transparently.",
+        missionTitle: "Mission",
+        missionDesc: "Delivering efficient, accountable trade, investment, and financial services for residents and investors.",
+        visionTitle: "Vision",
+        visionDesc: "To make Bule Town a thriving hub of commerce, enterprise, and job creation.",
+        faqEyebrow: "FAQ",
+        faqTitle: "Frequently Asked Questions",
+        teamEyebrow: "Structure",
+        teamTitle: "Cluster Leadership & Departments",
+        teamSubtitle: "Key leadership roles overseeing economic development and public service delivery.",
+        contactEyebrow: "Get in Touch",
+        contactTitle: "Contact Us or Request an Appointment",
+        contactSubtitle: "Have an inquiry about business licensing, investment, enterprises, or municipal revenue? Fill out the form below.",
+        formNameLabel: "Full Name",
+        formNamePlaceholder: "Enter your full name",
+        formEmailLabel: "Email or Phone",
+        formEmailPlaceholder: "name@example.com / +251...",
+        formServiceLabel: "Service Needed",
+        formMessageLabel: "Message",
+        formMessagePlaceholder: "Write your inquiry or message here...",
+        formNote: "We respond during regular business hours.",
+        formSubmit: "Send Message",
+        toastSuccess: "Your message has been submitted! Bule Town Economic Cluster will respond shortly.",
+        modalHighlights: "Key Highlights",
+        modalClose: "Close",
+        modalRequest: "Request This Service",
+        learnMore: "View Details",
+        reportsEyebrow: "Periodic Reporting Portal",
+        reportsTitle: "Department Report Submission",
+        reportsSubtitle: "Sector units can submit and track weekly, monthly, quarterly, and annual performance reports here.",
+        exportCsv: "Export CSV",
+        viewCompiledBtn: "View Compiled Report",
+        consolidationHeading: "Consolidated Department Reports",
+        consolidationSub: "Track and compile reports submitted across all sector units in one place.",
+        allPeriods: "All Periods",
+        colUnit: "Department / Unit",
+        colCount: "Reports",
+        colLatest: "Latest Submission",
+        colStatus: "Status",
+        statusSubmitted: "Submitted",
+        statusPending: "Pending",
+        kpiTotal: "Total Reports",
+        kpiUnits: "Active Units",
+        kpiMonthly: "Monthly Reports",
+        kpiQuarterly: "Quarterly Reports",
+        compiledEyebrow: "Compiled Document",
+        compiledTitle: "Bule Town Economic Cluster Consolidated Report",
+        copyCompiledBtn: "Copy Summary",
+        copySuccessToast: "Consolidated summary copied to clipboard!",
+        citizenEyebrow: "Citizen & Client Desk",
+        citizenTitle: "Appointments, Complaints & Public Notices",
+        citizenSubtitle: "Book an appointment with any unit, submit a service complaint, or post and read cluster notices.",
+        tabAppointment: "Book Appointment",
+        tabGrievance: "Submit Complaint",
+        tabNotices: "Public Notices",
+        aptFormHeading: "Schedule an Appointment",
+        aptUnitLabel: "Target Unit",
+        aptDateLabel: "Preferred Date",
+        aptSlotLabel: "Time Window",
+        aptNameLabel: "Full Name",
+        aptPhoneLabel: "Phone Number",
+        aptPurposeLabel: "Purpose of Visit",
+        aptSubmitBtn: "Confirm Appointment",
+        aptListHeading: "Scheduled Appointments",
+        aptEmpty: "No appointments booked yet — use the form to schedule one.",
+        aptToastSuccess: "Your appointment has been scheduled!",
+        grvFormHeading: "Submit a Complaint or Feedback",
+        grvUnitLabel: "Related Unit",
+        grvCatLabel: "Complaint Category",
+        grvNameLabel: "Name (Optional)",
+        grvPhoneLabel: "Phone (Optional)",
+        grvDetailsLabel: "Complaint Details",
+        grvSubmitBtn: "Submit Complaint",
+        grvListHeading: "Submitted Complaints Tracker",
+        grvEmpty: "No complaints submitted yet.",
+        grvToastSuccess: "Complaint submitted! A tracking code has been assigned.",
+        grvStatusReceived: "Received (Under Review)",
+        noticeFormHeading: "Post a Public Notice",
+        noticeUnitLabel: "Issuing Unit",
+        noticeTitleLabel: "Notice Title",
+        noticeBodyLabel: "Notice Details",
+        noticeSubmitBtn: "Publish Notice",
+        noticeListHeading: "Cluster Public Notices",
+        noticeEmpty: "No public notices posted yet — use the form to publish one.",
+        noticeToastSuccess: "Public notice published!",
+        reportFormHeading: "Submit a New Report",
+        reportUnitLabel: "Department / Unit",
+        reportPeriodLabel: "Reporting Period",
+        reportSubmitterLabel: "Submitted By",
+        reportSubmitterPlaceholder: "Enter your name",
+        reportTitleLabel: "Report Title",
+        reportTitlePlaceholder: "e.g., Monthly Performance Report",
+        reportSummaryLabel: "Key Highlights / Summary",
+        reportSummaryPlaceholder: "Briefly summarize key achievements...",
+        reportFileLabel: "Attach Report File (Optional)",
+        reportSubmitBtn: "Submit Report",
+        submittedReportsHeading: "Submitted Reports",
+        reportsEmpty: "No reports submitted yet — use the form to submit the first report.",
+        reportToastSuccess: "Report submitted successfully!",
+        reportToastEmptyExport: "No submitted reports available to export.",
+        reportAllUnits: "All Units",
+        reportDeleteBtn: "Remove",
+        faydaEyebrow: "Visitor Verification",
+        faydaTitle: "Enter Fayda ID (FAN)",
+        faydaSubtitle: "Please enter your full name and Fayda Alias Number (FAN) to access the Bule Town Economic Cluster portal.",
+        faydaNameLabel: "Full Name",
+        faydaNamePlaceholder: "Enter your full name",
+        faydaFanLabel: "Fayda Number (FAN)",
+        faydaFanPlaceholder: "1234 5678 9012 3456",
+        faydaHint: "Enter your 16-digit FAN or 12-digit FIN (digits only).",
+        faydaInvalidError: "Please enter a valid 12-digit or 16-digit Fayda (FAN/FIN) number.",
+        faydaSubmitBtn: "Verify & Enter",
+        faydaToastVerified: "Fayda ID verified! Welcome.",
+        footerCopy: "© 2026 Bule Town Administration Economic Cluster — All rights reserved."
+      }
+    };
+
+    const categories = [
+      { id: "all", am: "ሁሉም", en: "All" },
+      { id: "trade", am: "ንግድና ገበያ", en: "Trade & Market" },
+      { id: "investment", am: "ኢንቨስትመንትና ኢንተርፕራይዝ", en: "Investment & MSE" },
+      { id: "finance", am: "ፋይናንስና ገቢ", en: "Finance & Revenue" }
+    ];
+
+    const servicesData = [
+      {
+        id: "srv-1",
+        category: "finance",
+        icon: "landmark",
+        am: {
+          cat: "ፋይናንስና ገቢ",
+          title: "1. ገቢዎች ዩኒት",
+          desc: "ፍትሃዊና ግልጽ የሆነ የከተማ ገቢ አሰባሰብ፣ የግብር መረጃ አያያዝ እና የግብር ከፋዮች አገልግሎት።",
+          highlights: ["ግልጽ የግብር ግምትና አከፋፈል", "የግብር ከፋዮች መረጃ እና ግንዛቤ", "የከተማ ገቢ አሰባሰብ ክትትል"]
+        },
+        en: {
+          cat: "Finance & Revenue",
+          title: "1. Revenue Unit",
+          desc: "Fair, transparent municipal revenue collection, taxpayer records management, and tax advisory services.",
+          highlights: ["Transparent tax assessment & collection", "Taxpayer records & awareness", "Municipal revenue tracking"]
+        }
+      },
+      {
+        id: "srv-2",
+        category: "trade",
+        icon: "store",
+        am: {
+          cat: "ንግድና ገበያ",
+          title: "2. ንግድና ኢንዱስትሪ ልማት ዩኒት",
+          desc: "የንግድ ምዝገባና ፈቃድ አሰጣጥ፣ የገበያ ቁጥጥር እና የአካባቢ ኢንዱስትሪና ኢንቨስትመንት ማስፋፊያ።",
+          highlights: ["አዲስ የንግድ ፈቃድና እድሳት", "የገበያ መረጋጋትና የሸማቾች ጥበቃ", "የኢንዱስትሪና ኢንቨስትመንት ድጋፍ"]
+        },
+        en: {
+          cat: "Trade & Market",
+          title: "2. Trade & Industry Development Unit",
+          desc: "Commercial licensing, market regulation, consumer protection, and local industry & investment promotion.",
+          highlights: ["Business license issuance & renewal", "Market stability & consumer protection", "Industry & investment support"]
+        }
+      },
+      {
+        id: "srv-3",
+        category: "investment",
+        icon: "sprout",
+        am: {
+          cat: "ኢንቨስትመንትና ኢንተርፕራይዝ",
+          title: "3. ግብርና ዩኒት",
+          desc: "የከተማ ግብርና ምርታማነትን ማሳደግ፣ የአርሶ አደርና የኅብረት ሥራ ማህበራት ቴክኒካዊ ድጋፍ።",
+          highlights: ["የከተማ ግብርና ኤክስቴንሽን", "የግብርና ግብዓትና ምርት ድጋፍ", "የኅብረት ሥራ ማህበራት ማጠናከሪያ"]
+        },
+        en: {
+          cat: "Investment & MSE",
+          title: "3. Agriculture Unit",
+          desc: "Advancing urban agriculture productivity, farmer extension services, and cooperative society support.",
+          highlights: ["Urban farming extension services", "Agricultural input & yield support", "Cooperative society strengthening"]
+        }
+      },
+      {
+        id: "srv-4",
+        category: "investment",
+        icon: "briefcase",
+        am: {
+          cat: "ኢንቨስትመንትና ኢንተርፕራይዝ",
+          title: "4. ሥራና ክሂሎት ዩኒት",
+          desc: "ለወጣቶችና ለሥራ ፈላጊዎች የክህሎት ስልጠና፣ የሥራ ዕድል ፈጠራ እና የኢንተርፕራይዞች ልማት ድጋፍ።",
+          highlights: ["የሥራ ፈላጊዎች ምዝገባና ትስስር", "የቴክኒክና ሙያ ክህሎት ድጋፍ", "የጥቃቅንና አነስተኛ ኢንተርፕራይዝ ልማት"]
+        },
+        en: {
+          cat: "Investment & MSE",
+          title: "4. Labor & Skills Unit",
+          desc: "Job creation, vocational skills training, employment matching, and micro & small enterprise development.",
+          highlights: ["Job seeker registration & placement", "Technical & vocational skills support", "Micro & small enterprise development"]
+        }
+      },
+      {
+        id: "srv-5",
+        category: "finance",
+        icon: "map",
+        am: {
+          cat: "ፋይናንስና ገቢ",
+          title: "5. የከተማ መሬት አስተዳደር ዩኒት",
+          desc: "ግልጽ የከተማ መሬት አጠቃቀም፣ የይዞታ ማረጋገጫ፣ የካዳስተር መረጃ እና የሊዝ አገልግሎት።",
+          highlights: ["የመሬት ይዞታ ምዝገባና ማረጋገጫ", "የግንባታና መሬት አጠቃቀም ክትትል", "የካዳስተርና መረጃ አያያዝ"]
+        },
+        en: {
+          cat: "Finance & Revenue",
+          title: "5. Urban Land Management Unit",
+          desc: "Transparent urban land administration, title verification, cadastre records, and land-use services.",
+          highlights: ["Land tenure registration & titles", "Land-use & zoning compliance", "Cadastre & spatial record keeping"]
+        }
+      },
+      {
+        id: "srv-6",
+        category: "investment",
+        icon: "compass",
+        am: {
+          cat: "ኢንቨስትመንትና ኢንተርፕራይዝ",
+          title: "6. ባህል፣ ቱሪዝምና ስፖርት ዩኒት",
+          desc: "የከተማዋን ባህላዊ እሴቶችና የቱሪዝም መስህቦች ማስተዋወቅ እንዲሁም የወጣቶች ስፖርት እንቅስቃሴን ማሳደግ።",
+          highlights: ["የቱሪዝም መስህቦች ልማትና ትውውቅ", "የባህልና ኪነ-ጥበብ ድጋፍ", "የከተማ ስፖርት ውድድሮችና ማዘውተሪያ"]
+        },
+        en: {
+          cat: "Investment & MSE",
+          title: "6. Culture, Tourism & Sports Unit",
+          desc: "Promoting local cultural heritage, developing tourism attractions, and expanding community sports programs.",
+          highlights: ["Tourism promotion & heritage care", "Cultural & arts initiatives", "Community sports & youth programs"]
+        }
+      },
+      {
+        id: "srv-7",
+        category: "trade",
+        icon: "car",
+        am: {
+          cat: "ንግድና ገበያ",
+          title: "7. ትራንስፖርትና መንገድ ደህንነት ዩኒት",
+          desc: "የከተማዋን የትራንስፖርት ስምሪት ማቀላጠፍ፣ የትራፊክ ፍሰትን ማሻሻል እና የመንገድ ደህንነት ግንዛቤ መፍጠር።",
+          highlights: ["የሕዝብ ትራንስፖርት ስምሪት ቁጥጥር", "የመንገድ ደህንነት ግንዛቤና ክትትል", "የተሽከርካሪና መናኸሪያ አገልግሎት"]
+        },
+        en: {
+          cat: "Trade & Market",
+          title: "7. Transport & Road Safety Unit",
+          desc: "Coordinating urban transport dispatch, improving traffic flow, and promoting road safety awareness.",
+          highlights: ["Public transport dispatch & oversight", "Road safety campaigns & monitoring", "Terminal & transit coordination"]
+        }
+      }
+    ];
+
+    const faqsData = [
+      {
+        am: { q: "አዲስ የንግድ ፈቃድ ለማውጣት ምን ሰነዶች ያስፈልጋሉ?" },
+        en: { q: "What documents are needed for a new business license?" },
+        amAns: "የታደሰ የነዋሪነት መታወቂያ፣ የግብር ከፋይ መለያ ቁጥር (TIN)፣ የንግድ ቦታ የኪራይ ውል ወይም የባለቤትነት ማረጋገጫ እና የንግድ ስም ማጣሪያ ያስፈልጋሉ።",
+        enAns: "You will need a valid ID, Taxpayer Identification Number (TIN), proof of business premises (lease or ownership), and trade name clearance."
+      },
+      {
+        am: { q: "የጥቃቅንና አነስተኛ ኢንተርፕራይዝ መመዝገብ እንዴት ይቻላል?" },
+        en: { q: "How can I register a Micro or Small Enterprise (MSE)?" },
+        amAns: "በኢኮኖሚ ክላስተሩ ስር በሚገኘው የኢንተርፕራይዝ ልማት ጽ/ቤት በአካል በመቅረብ ወይም ከታች ባለው ቅጽ ቀጠሮ በመያዝ መመዝገብ ይችላሉ።",
+        enAns: "Visit the Enterprise Development Desk under the Economic Cluster or book an orientation appointment using the Contact form below."
+      },
+      {
+        am: { q: "የቢሮው የሥራ ሰዓት መቼ ነው?" },
+        en: { q: "What are the office working hours?" },
+        amAns: "ከሰኞ እስከ አርብ ከጠዋቱ 2:30 እስከ 11:30 ድረስ አገልግሎት እንሰጣለን።",
+        enAns: "Our offices are open Monday through Friday from 8:30 AM to 5:30 PM."
+      }
+    ];
+
+    const teamRolesData = [
+      {
+        icon: "user-check",
+        phone: "0916785863",
+        am: { role: "የኢኮኖሚ ክላስተር አስተባባሪ", dept: "ዋና አመራር", desc: "የቡሌ ከተማ አስተዳደር ኢኮኖሚ ክላስተር አጠቃላይ ዕቅድና አፈጻጸምን ያስተባብራሉ።", nameLabel: "አቶ ፍቃዱ በላይነህ በዮ" },
+        en: { role: "Economic Cluster Coordinator", dept: "Executive", desc: "Coordinates overall planning and execution across all economic sector units in Bule Town.", nameLabel: "Ato Fikadu Belayneh Beyo" }
+      },
+      {
+        icon: "landmark",
+        phone: "0910856506",
+        am: { role: "ገቢዎች ዩኒት አስተባባሪ", dept: "1. ገቢዎች ዩኒት", desc: "የከተማዋን የገቢ አሰባሰብ፣ የግብር መረጃ አያያዝ እና የግብር ከፋዮች አገልግሎት ይመራሉ።", nameLabel: "አቶ አማኑኤል ኤፍሬም" },
+        en: { role: "Revenue Unit Coordinator", dept: "1. Revenue Unit", desc: "Leads municipal revenue collection, taxpayer records, and tax services.", nameLabel: "Ato Amanuel Efrem" }
+      },
+      {
+        icon: "store",
+        phone: "0940378770",
+        am: { role: "ንግድና ኢንዱስትሪ ልማት ዩኒት አስተባባሪ", dept: "2. ንግድና ኢንዱስትሪ", desc: "የንግድ ምዝገባና ፈቃድ፣ የገበያ ቁጥጥር እና የኢንዱስትሪ ልማት ሥራዎችን ያስተባብራሉ።", nameLabel: "አቶ ግዛቸዉ ገደቾ" },
+        en: { role: "Trade & Industry Dev. Coordinator", dept: "2. Trade & Industry", desc: "Oversees commercial licensing, market regulation, and industry development.", nameLabel: "Ato Gizachew Gedecho" }
+      },
+      {
+        icon: "sprout",
+        phone: "0989038900",
+        am: { role: "ግብርና ዩኒት አስተባባሪ", dept: "3. ግብርና ዩኒት", desc: "የከተማ ግብርና ምርታማነትንና የኅብረት ሥራ ማህበራትን ድጋፍ ይመራሉ።", nameLabel: "አቶ ንጋቱ ከበደ" },
+        en: { role: "Agriculture Unit Coordinator", dept: "3. Agriculture Unit", desc: "Leads urban agriculture productivity and cooperative support programs.", nameLabel: "Ato Nigatu Kebede" }
+      },
+      {
+        icon: "briefcase",
+        phone: "",
+        am: { role: "ሥራና ክሂሎት ዩኒት አስተባባሪ", dept: "4. ሥራና ክሂሎት", desc: "የሥራ ዕድል ፈጠራ፣ የክሂሎት ስልጠና እና የኢንተርፕራይዞች ልማትን ያስተባብራሉ።", nameLabel: "አቶ አድማሱ ኩርሴ" },
+        en: { role: "Labor & Skills Unit Coordinator", dept: "4. Labor & Skills", desc: "Coordinates job creation, skills training, and enterprise development.", nameLabel: "Ato Admasu Kurse" }
+      },
+      {
+        icon: "map",
+        phone: "0901571445",
+        am: { role: "መሬት አስተዳደር ዩኒት አስተባባሪ", dept: "5. የከተማ መሬት አስተዳደር", desc: "የከተማ መሬት አጠቃቀም፣ የይዞታ ማረጋገጫ እና የካዳስተር መረጃ አያያዝን ይመራሉ።", nameLabel: "አቶ ደስታ አለሙ" },
+        en: { role: "Urban Land Mgmt. Coordinator", dept: "5. Urban Land Mgmt.", desc: "Manages urban land use, tenure verification, and cadastre records.", nameLabel: "Ato Desta Alemu" }
+      },
+      {
+        icon: "compass",
+        phone: "0926248652",
+        am: { role: "ባህል፣ ቱሪዝምና ስፖርት ዩኒት አስተባባሪ", dept: "6. ባህል፣ ቱሪዝምና ስፖርት", desc: "የባህል እሴቶችን፣ የቱሪዝም መስህቦችን እና የስፖርት እንቅስቃሴዎችን ያስተባብራሉ።", nameLabel: "አቶ ታምራት ተሰማ" },
+        en: { role: "Culture, Tourism & Sports Coordinator", dept: "6. Culture & Tourism", desc: "Promotes local culture, tourism attractions, and community sports.", nameLabel: "Ato Tamirat Tesema" }
+      },
+      {
+        icon: "car",
+        phone: "0916427009",
+        am: { role: "ትራንስፖርትና መንገድ ደህንነት ዩኒት አስተባባሪ", dept: "7. ትራንስፖርትና መንገድ ደህንነት", desc: "የትራንስፖርት ስምሪትን እና የመንገድ ደህንነት ቁጥጥር ሥራዎችን ይመራሉ።", nameLabel: "አቶ በድሉ በየነ" },
+        en: { role: "Transport & Road Safety Coordinator", dept: "7. Transport & Safety", desc: "Leads urban transport dispatch and road safety coordination.", nameLabel: "Ato Bedilu Beyene" }
+      }
+    ];
+
+    const reportUnits = [
+      { id: "cluster", am: "የኢኮኖሚ ክላስተር ማስተባበሪያ", en: "Economic Cluster Coordination" },
+      { id: "srv-1", am: "1. ገቢዎች ዩኒት", en: "1. Revenue Unit" },
+      { id: "srv-2", am: "2. ንግድና ኢንዱስትሪ ልማት ዩኒት", en: "2. Trade & Industry Development Unit" },
+      { id: "srv-3", am: "3. ግብርና ዩኒት", en: "3. Agriculture Unit" },
+      { id: "srv-4", am: "4. ሥራና ክሂሎት ዩኒት", en: "4. Labor & Skills Unit" },
+      { id: "srv-5", am: "5. የከተማ መሬት አስተዳደር ዩኒት", en: "5. Urban Land Management Unit" },
+      { id: "srv-6", am: "6. ባህል፣ ቱሪዝምና ስፖርት ዩኒት", en: "6. Culture, Tourism & Sports Unit" },
+      { id: "srv-7", am: "7. ትራንስፖርትና መንገድ ደህንነት ዩኒት", en: "7. Transport & Road Safety Unit" }
+    ];
+
+    const reportPeriods = [
+      { id: "weekly", am: "ሳምንታዊ", en: "Weekly" },
+      { id: "monthly", am: "ወርሃዊ", en: "Monthly" },
+      { id: "quarterly", am: "የሩብ ዓመት", en: "Quarterly" },
+      { id: "annual", am: "ዓመታዊ", en: "Annual" }
+    ];
+
+    let submittedReports = [];
+    try {
+      const saved = localStorage.getItem("bule_economic_reports");
+      if (saved) submittedReports = JSON.parse(saved);
+    } catch (e) {}
+    let reportFilterUnit = "all";
+    let consolidationPeriodFilter = "all";
+
+    const aptSlots = [
+      { id: "morning", am: "ጠዋት (2:30 - 6:00)", en: "Morning (8:30 AM - 12:00 PM)" },
+      { id: "afternoon", am: "ከሰዓት (7:30 - 11:30)", en: "Afternoon (1:30 PM - 5:30 PM)" }
+    ];
+
+    const grievanceCategories = [
+      { id: "delay", am: "የአገልግሎት መዘግየት", en: "Service Delay" },
+      { id: "market", am: "የዋጋ ወይም የገበያ ጥሰት", en: "Market / Price Violation" },
+      { id: "land_license", am: "የመሬት ወይም የፈቃድ ጉዳይ", en: "Land or License Issue" },
+      { id: "staff", am: "የመስተንግዶ ቅሬታ", en: "Service Conduct" },
+      { id: "other", am: "ሌላ", en: "Other" }
+    ];
+
+    let activeCitizenTab = "appointment";
+    let bookedAppointments = [];
+    let submittedGrievances = [];
+    let publicNotices = [];
+    try {
+      const a = localStorage.getItem("bule_appointments");
+      if (a) bookedAppointments = JSON.parse(a);
+      const g = localStorage.getItem("bule_grievances");
+      if (g) submittedGrievances = JSON.parse(g);
+      const n = localStorage.getItem("bule_notices");
+      if (n) publicNotices = JSON.parse(n);
+    } catch (e) {}
+
+    let currentLang = "am";
+    let activeCategory = "all";
+    let openFaqIndex = 0;
+
+    function updateStaticText() {
+      const t = translations[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById("lang-toggle-text").textContent = t.langButton;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.textContent = t[key];
+      });
+
+      document.getElementById("full-name").placeholder = t.formNamePlaceholder;
+      document.getElementById("contact-info").placeholder = t.formEmailPlaceholder;
+      document.getElementById("message-box").placeholder = t.formMessagePlaceholder;
+      document.getElementById("modal-highlights-label").textContent = t.modalHighlights;
+      document.getElementById("modal-close-secondary").textContent = t.modalClose;
+      document.getElementById("modal-request-btn").textContent = t.modalRequest;
+      document.getElementById("report-submitter").placeholder = t.reportSubmitterPlaceholder;
+      document.getElementById("report-title").placeholder = t.reportTitlePlaceholder;
+      document.getElementById("report-summary").placeholder = t.reportSummaryPlaceholder;
+      document.getElementById("fayda-name").placeholder = t.faydaNamePlaceholder;
+      document.getElementById("fayda-fan").placeholder = t.faydaFanPlaceholder;
+      document.getElementById("fayda-lang-btn").textContent = t.langButton;
+    }
+
+    function renderFilters() {
+      const container = document.getElementById("service-filters");
+      container.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive = activeCategory === cat.id;
+        btn.className = isActive
+          ? "rounded-full bg-stone-900 px-4 py-1.5 text-xs font-medium text-white transition"
+          : "rounded-full border border-stone-200 bg-white px-4 py-1.5 text-xs font-medium text-stone-600 transition hover:border-stone-300 hover:text-stone-900";
+        btn.textContent = cat[currentLang];
+        btn.addEventListener("click", () => {
+          activeCategory = cat.id;
+          renderFilters();
+          renderServices();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderServices() {
+      const grid = document.getElementById("services-grid");
+      grid.innerHTML = "";
+      const filtered = activeCategory === "all"
+        ? servicesData
+        : servicesData.filter((s) => s.category === activeCategory);
+
+      filtered.forEach((srv) => {
+        const content = srv[currentLang];
+        const card = document.createElement("div");
+        card.className = "group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 transition hover:border-stone-300 hover:shadow-md";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-100 text-stone-800 transition group-hover:bg-stone-900 group-hover:text-white">
+                <i data-lucide="${srv.icon}" class="h-5 w-5"></i>
+              </div>
+              <span class="text-xs font-medium text-stone-500">${content.cat}</span>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-stone-900">${content.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600">${content.desc}</p>
+          </div>
+          <button type="button" data-service-id="${srv.id}" class="service-detail-btn mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-stone-900 transition hover:gap-2.5">
+            <span>${translations[currentLang].learnMore}</span>
+            <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll(".service-detail-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openServiceModal(btn.getAttribute("data-service-id")));
+      });
+      lucide.createIcons();
+    }
+
+    function renderFaq() {
+      const list = document.getElementById("faq-list");
+      list.innerHTML = "";
+      faqsData.forEach((item, idx) => {
+        const isOpen = openFaqIndex === idx;
+        const q = currentLang === "am" ? item.am.q : item.en.q;
+        const ans = currentLang === "am" ? item.amAns : item.enAns;
+        const row = document.createElement("div");
+        row.className = "p-5";
+        row.innerHTML = `
+          <button type="button" class="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-stone-900">
+            <span>${q}</span>
+            <i data-lucide="${isOpen ? "minus" : "plus"}" class="h-4 w-4 shrink-0 text-stone-500"></i>
+          </button>
+          <div class="${isOpen ? "mt-3 block" : "hidden"} text-sm leading-relaxed text-stone-600">${ans}</div>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          openFaqIndex = openFaqIndex === idx ? -1 : idx;
+          renderFaq();
+        });
+        list.appendChild(row);
+      });
+      lucide.createIcons();
+    }
+
+    function renderTeam() {
+      const grid = document.getElementById("team-grid");
+      grid.innerHTML = "";
+      teamRolesData.forEach((member) => {
+        const info = member[currentLang];
+        const card = document.createElement("div");
+        card.className = "flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 transition hover:border-stone-300";
+        const phoneHtml = member.phone
+          ? `<a href="tel:${member.phone}" class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 hover:text-stone-900"><i data-lucide="phone" class="h-3.5 w-3.5 text-stone-400"></i><span>${member.phone}</span></a>`
+          : "";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-3.5">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-700">
+                <i data-lucide="${member.icon}" class="h-5 w-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-stone-500">${info.dept}</div>
+                <h3 class="text-sm font-semibold leading-snug text-stone-900">${info.role}</h3>
+              </div>
+            </div>
+            <p class="mt-4 text-xs leading-relaxed text-stone-600">${info.desc}</p>
+          </div>
+          <div class="mt-4 border-t border-stone-100 pt-3">
+            <div class="text-sm font-semibold text-stone-900">${info.nameLabel}</div>
+            ${phoneHtml}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function populateServiceSelect() {
+      const select = document.getElementById("service-select");
+      const prevVal = select.value;
+      select.innerHTML = "";
+      servicesData.forEach((srv) => {
+        const opt = document.createElement("option");
+        opt.value = srv.id;
+        opt.textContent = srv[currentLang].title;
+        select.appendChild(opt);
+      });
+      if (prevVal) select.value = prevVal;
+    }
+
+    function openServiceModal(id) {
+      const srv = servicesData.find((s) => s.id === id);
+      if (!srv) return;
+      const content = srv[currentLang];
+      document.getElementById("modal-icon-wrap").innerHTML = `<i data-lucide="${srv.icon}" class="h-5 w-5"></i>`;
+      document.getElementById("modal-category").textContent = content.cat;
+      document.getElementById("modal-title").textContent = content.title;
+      document.getElementById("modal-description").textContent = content.desc;
+
+      const ul = document.getElementById("modal-highlights");
+      ul.innerHTML = "";
+      content.highlights.forEach((h) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center gap-2";
+        li.innerHTML = `<i data-lucide="check" class="h-4 w-4 shrink-0 text-emerald-600"></i><span>${h}</span>`;
+        ul.appendChild(li);
+      });
+
+      const reqBtn = document.getElementById("modal-request-btn");
+      reqBtn.onclick = () => {
+        document.getElementById("service-select").value = srv.id;
+        closeServiceModal();
+      };
+
+      const modal = document.getElementById("service-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeServiceModal() {
+      const modal = document.getElementById("service-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-message").textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 4500);
+    }
+
+    function saveReports() {
+      try {
+        localStorage.setItem("bule_economic_reports", JSON.stringify(submittedReports));
+      } catch (e) {}
+    }
+
+    function renderReportControls() {
+      const unitSelect = document.getElementById("report-unit");
+      const prevUnit = unitSelect.value;
+      unitSelect.innerHTML = "";
+      reportUnits.forEach((u) => {
+        const opt = document.createElement("option");
+        opt.value = u.id;
+        opt.textContent = u[currentLang];
+        unitSelect.appendChild(opt);
+      });
+      if (prevUnit) unitSelect.value = prevUnit;
+
+      const periodSelect = document.getElementById("report-period");
+      const prevPeriod = periodSelect.value;
+      periodSelect.innerHTML = "";
+      reportPeriods.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p[currentLang];
+        periodSelect.appendChild(opt);
+      });
+      if (prevPeriod) periodSelect.value = prevPeriod;
+
+      const filterSelect = document.getElementById("report-filter-unit");
+      filterSelect.innerHTML = "";
+      const allOpt = document.createElement("option");
+      allOpt.value = "all";
+      allOpt.textContent = translations[currentLang].reportAllUnits;
+      filterSelect.appendChild(allOpt);
+      reportUnits.forEach((u) => {
+        const opt = document.createElement("option");
+        opt.value = u.id;
+        opt.textContent = u[currentLang];
+        filterSelect.appendChild(opt);
+      });
+      filterSelect.value = reportFilterUnit;
+
+      const cPeriodSelect = document.getElementById("consolidation-period-filter");
+      cPeriodSelect.innerHTML = "";
+      const allP = document.createElement("option");
+      allP.value = "all";
+      allP.textContent = translations[currentLang].allPeriods;
+      cPeriodSelect.appendChild(allP);
+      reportPeriods.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p[currentLang];
+        cPeriodSelect.appendChild(opt);
+      });
+      cPeriodSelect.value = consolidationPeriodFilter;
+    }
+
+    function renderConsolidation() {
+      const t = translations[currentLang];
+      const filtered = consolidationPeriodFilter === "all"
+        ? submittedReports
+        : submittedReports.filter((r) => r.periodId === consolidationPeriodFilter);
+
+      const activeUnitsSet = new Set(filtered.map((r) => r.unitId));
+      const monthlyCount = filtered.filter((r) => r.periodId === "monthly").length;
+      const quarterlyCount = filtered.filter((r) => r.periodId === "quarterly").length;
+
+      const kpis = [
+        { label: t.kpiTotal, val: filtered.length },
+        { label: t.kpiUnits, val: `${activeUnitsSet.size} / ${reportUnits.length}` },
+        { label: t.kpiMonthly, val: monthlyCount },
+        { label: t.kpiQuarterly, val: quarterlyCount }
+      ];
+
+      const kpiWrap = document.getElementById("consolidation-kpis");
+      kpiWrap.innerHTML = kpis.map((k) => `
+        <div class="rounded-xl border border-stone-200 bg-stone-50 p-4">
+          <div class="text-xs font-medium text-stone-500">${k.label}</div>
+          <div class="mt-1 text-2xl font-bold text-stone-900">${k.val}</div>
+        </div>
+      `).join("");
+
+      const tbody = document.getElementById("consolidation-table-body");
+      tbody.innerHTML = "";
+      reportUnits.forEach((u) => {
+        const unitReports = filtered.filter((r) => r.unitId === u.id);
+        const latest = unitReports[0];
+        const tr = document.createElement("tr");
+        tr.className = "cursor-pointer transition hover:bg-stone-50";
+        const statusBadge = unitReports.length > 0
+          ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>${t.statusSubmitted}</span>`
+          : `<span class="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-medium text-stone-600">${t.statusPending}</span>`;
+        const latestText = latest ? `${latest.title} (${latest.date})` : "—";
+        tr.innerHTML = `
+          <td class="py-3 pr-4 font-medium text-stone-900">${u[currentLang]}</td>
+          <td class="py-3 pr-4 font-semibold">${unitReports.length}</td>
+          <td class="py-3 pr-4 text-stone-600">${latestText}</td>
+          <td class="py-3">${statusBadge}</td>
+        `;
+        tr.addEventListener("click", () => {
+          reportFilterUnit = u.id;
+          document.getElementById("report-filter-unit").value = u.id;
+          renderReportsList();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openCompiledModal() {
+      const t = translations[currentLang];
+      const filtered = consolidationPeriodFilter === "all"
+        ? submittedReports
+        : submittedReports.filter((r) => r.periodId === consolidationPeriodFilter);
+
+      const body = document.getElementById("compiled-body");
+      if (filtered.length === 0) {
+        body.innerHTML = `<div class="rounded-xl border border-dashed border-stone-200 bg-stone-50 p-6 text-center text-sm text-stone-500">${t.reportsEmpty}</div>`;
+      } else {
+        body.innerHTML = reportUnits.map((u) => {
+          const unitReps = filtered.filter((r) => r.unitId === u.id);
+          if (unitReps.length === 0) return "";
+          const itemsHtml = unitReps.map((r) => {
+            const pObj = reportPeriods.find((p) => p.id === r.periodId);
+            return `
+              <div class="mt-2 rounded-lg bg-stone-50 p-3">
+                <div class="flex items-center justify-between text-xs text-stone-500">
+                  <span class="font-semibold text-stone-800">${r.title}</span>
+                  <span>${pObj ? pObj[currentLang] : r.periodId} • ${r.date}</span>
+                </div>
+                <p class="mt-1 text-xs leading-relaxed text-stone-600">${r.summary}</p>
+                <div class="mt-1 text-[11px] text-stone-500">${r.submitter}${r.fileName ? " • " + r.fileName : ""}</div>
+              </div>
+            `;
+          }).join("");
+          return `
+            <div class="rounded-xl border border-stone-200 p-4">
+              <h4 class="text-sm font-bold text-stone-900">${u[currentLang]} (${unitReps.length})</h4>
+              ${itemsHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      const modal = document.getElementById("compiled-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeCompiledModal() {
+      const modal = document.getElementById("compiled-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderReportsList() {
+      const list = document.getElementById("reports-list");
+      const countLabel = document.getElementById("reports-count-label");
+      const filtered = reportFilterUnit === "all"
+        ? submittedReports
+        : submittedReports.filter((r) => r.unitId === reportFilterUnit);
+
+      countLabel.textContent = currentLang === "am"
+        ? `ጠቅላላ: ${filtered.length} ሪፖርት`
+        : `Total: ${filtered.length} report(s)`;
+
+      list.innerHTML = "";
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="rounded-xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center text-sm text-stone-500">
+            ${translations[currentLang].reportsEmpty}
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((rep) => {
+        const unitObj = reportUnits.find((u) => u.id === rep.unitId);
+        const periodObj = reportPeriods.find((p) => p.id === rep.periodId);
+        const unitName = unitObj ? unitObj[currentLang] : rep.unitId;
+        const periodName = periodObj ? periodObj[currentLang] : rep.periodId;
+        const fileBadge = rep.fileName
+          ? `<span class="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 text-xs text-stone-700"><i data-lucide="paperclip" class="h-3 w-3"></i>${rep.fileName}</span>`
+          : "";
+
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-stone-200 bg-stone-50/70 p-4 transition hover:border-stone-300";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-stone-900 px-2.5 py-0.5 text-xs font-medium text-white">${periodName}</span>
+                <span class="text-xs font-medium text-stone-600">${unitName}</span>
+              </div>
+              <h4 class="mt-2 text-sm font-semibold text-stone-900">${rep.title}</h4>
+            </div>
+            <button type="button" data-report-id="${rep.id}" class="delete-report-btn rounded-lg px-2.5 py-1 text-xs font-medium text-stone-500 transition hover:bg-stone-200 hover:text-stone-900">${translations[currentLang].reportDeleteBtn}</button>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-stone-600">${rep.summary}</p>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/70 pt-2.5 text-xs text-stone-500">
+            <span>${rep.submitter} • ${rep.date}</span>
+            ${fileBadge}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll(".delete-report-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-report-id");
+          submittedReports = submittedReports.filter((r) => r.id !== id);
+          saveReports();
+          renderConsolidation();
+          renderReportsList();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      updateStaticText();
+      renderFilters();
+      renderServices();
+      renderFaq();
+      renderTeam();
+      populateServiceSelect();
+      renderReportControls();
+      renderConsolidation();
+      renderReportsList();
+      renderCitizenTabs();
+      renderCitizenControls();
+      renderAppointments();
+      renderGrievances();
+      renderNotices();
+      lucide.createIcons();
+    }
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      currentLang = currentLang === "am" ? "en" : "am";
+      renderAll();
+      updateFaydaUI();
+    });
+
+    document.getElementById("report-filter-unit").addEventListener("change", (e) => {
+      reportFilterUnit = e.target.value;
+      renderReportsList();
+    });
+
+    document.getElementById("report-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("report-file");
+      const fileName = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10);
+
+      submittedReports.unshift({
+        id: "rep-" + Date.now(),
+        unitId: document.getElementById("report-unit").value,
+        periodId: document.getElementById("report-period").value,
+        submitter: document.getElementById("report-submitter").value.trim(),
+        title: document.getElementById("report-title").value.trim(),
+        summary: document.getElementById("report-summary").value.trim(),
+        fileName: fileName,
+        date: dateStr
+      });
+
+      saveReports();
+      renderConsolidation();
+      renderReportsList();
+      showToast(translations[currentLang].reportToastSuccess);
+      e.target.reset();
+    });
+
+    document.getElementById("export-reports-btn").addEventListener("click", () => {
+      if (submittedReports.length === 0) {
+        showToast(translations[currentLang].reportToastEmptyExport);
+        return;
+      }
+      const headers = ["Date", "Unit", "Period", "Title", "Submitter", "Summary", "Attachment"];
+      const rows = submittedReports.map((r) => {
+        const u = reportUnits.find((x) => x.id === r.unitId);
+        const p = reportPeriods.find((x) => x.id === r.periodId);
+        return [r.date, u ? u[currentLang] : r.unitId, p ? p[currentLang] : r.periodId, r.title, r.submitter, r.summary, r.fileName || ""]
+          .map((v) => '"' + String(v).replace(/"/g, '""') + '"')
+          .join(",");
+      });
+      const csv = "﻿" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bule_economic_cluster_reports.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    let verifiedVisitor = null;
+    try {
+      const savedVisitor = sessionStorage.getItem("bule_fayda_visitor");
+      if (savedVisitor) verifiedVisitor = JSON.parse(savedVisitor);
+    } catch (e) {}
+
+    function updateFaydaUI() {
+      const gate = document.getElementById("fayda-gate");
+      const lockBtn = document.getElementById("fayda-lock-btn");
+      const badgeText = document.getElementById("fayda-badge-text");
+
+      if (verifiedVisitor && verifiedVisitor.fan) {
+        gate.classList.add("hidden");
+        gate.classList.remove("flex");
+        const last4 = verifiedVisitor.fan.slice(-4);
+        badgeText.textContent = `${verifiedVisitor.name} (FAN ••••${last4})`;
+        lockBtn.classList.remove("hidden");
+        lockBtn.classList.add("inline-flex");
+
+        const repSub = document.getElementById("report-submitter");
+        if (repSub && !repSub.value) repSub.value = verifiedVisitor.name;
+        const contactName = document.getElementById("full-name");
+        if (contactName && !contactName.value) contactName.value = verifiedVisitor.name;
+      } else {
+        gate.classList.remove("hidden");
+        gate.classList.add("flex");
+        lockBtn.classList.add("hidden");
+        lockBtn.classList.remove("inline-flex");
+      }
+      lucide.createIcons();
+    }
+
+    document.getElementById("fayda-lang-btn").addEventListener("click", () => {
+      currentLang = currentLang === "am" ? "en" : "am";
+      renderAll();
+      updateFaydaUI();
+    });
+
+    document.getElementById("consolidation-period-filter").addEventListener("change", (e) => {
+      consolidationPeriodFilter = e.target.value;
+      renderConsolidation();
+    });
+
+    document.getElementById("open-compiled-btn").addEventListener("click", openCompiledModal);
+    document.getElementById("close-compiled-btn").addEventListener("click", closeCompiledModal);
+    document.getElementById("close-compiled-secondary").addEventListener("click", closeCompiledModal);
+    document.getElementById("compiled-modal").addEventListener("click", (e) => {
+      if (e.target.id === "compiled-modal") closeCompiledModal();
+    });
+
+    document.getElementById("copy-compiled-btn").addEventListener("click", () => {
+      const filtered = consolidationPeriodFilter === "all"
+        ? submittedReports
+        : submittedReports.filter((r) => r.periodId === consolidationPeriodFilter);
+      if (filtered.length === 0) {
+        showToast(translations[currentLang].reportToastEmptyExport);
+        return;
+      }
+      const lines = [translations[currentLang].compiledTitle, "=".repeat(40)];
+      reportUnits.forEach((u) => {
+        const unitReps = filtered.filter((r) => r.unitId === u.id);
+        if (unitReps.length > 0) {
+          lines.push("\n" + u[currentLang]);
+          unitReps.forEach((r) => {
+            const pObj = reportPeriods.find((p) => p.id === r.periodId);
+            lines.push(`- [${pObj ? pObj[currentLang] : r.periodId} | ${r.date}] ${r.title}: ${r.summary} (${r.submitter})`);
+          });
+        }
+      });
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(translations[currentLang].copySuccessToast)).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(translations[currentLang].copySuccessToast);
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(translations[currentLang].copySuccessToast);
+      }
+    });
+
+    document.getElementById("fayda-fan").addEventListener("input", (e) => {
+      const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+      e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+      document.getElementById("fayda-error").classList.add("hidden");
+    });
+
+    document.getElementById("fayda-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("fayda-name").value.trim();
+      const digits = document.getElementById("fayda-fan").value.replace(/\D/g, "");
+      const errEl = document.getElementById("fayda-error");
+
+      if (digits.length !== 12 && digits.length !== 16) {
+        errEl.textContent = translations[currentLang].faydaInvalidError;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      verifiedVisitor = { name, fan: digits };
+      try {
+        sessionStorage.setItem("bule_fayda_visitor", JSON.stringify(verifiedVisitor));
+      } catch (err) {}
+
+      updateFaydaUI();
+      showToast(translations[currentLang].faydaToastVerified);
+      e.target.reset();
+    });
+
+    document.getElementById("fayda-lock-btn").addEventListener("click", () => {
+      verifiedVisitor = null;
+      try {
+        sessionStorage.removeItem("bule_fayda_visitor");
+      } catch (err) {}
+      updateFaydaUI();
+    });
+
+    function saveCitizenData() {
+      try {
+        localStorage.setItem("bule_appointments", JSON.stringify(bookedAppointments));
+        localStorage.setItem("bule_grievances", JSON.stringify(submittedGrievances));
+        localStorage.setItem("bule_notices", JSON.stringify(publicNotices));
+      } catch (e) {}
+    }
+
+    function renderCitizenTabs() {
+      const t = translations[currentLang];
+      const tabs = [
+        { id: "appointment", label: t.tabAppointment },
+        { id: "grievance", label: t.tabGrievance },
+        { id: "notices", label: t.tabNotices }
+      ];
+      const wrap = document.getElementById("citizen-tabs");
+      wrap.innerHTML = "";
+      tabs.forEach((tb) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = activeCitizenTab === tb.id;
+        btn.className = active
+          ? "rounded-full bg-stone-900 px-4 py-1.5 text-xs font-semibold text-white transition"
+          : "rounded-full border border-stone-200 bg-stone-50 px-4 py-1.5 text-xs font-semibold text-stone-600 transition hover:border-stone-300 hover:text-stone-900";
+        btn.textContent = tb.label;
+        btn.addEventListener("click", () => {
+          activeCitizenTab = tb.id;
+          renderCitizenTabs();
+          updateCitizenPanels();
+        });
+        wrap.appendChild(btn);
+      });
+      updateCitizenPanels();
+    }
+
+    function updateCitizenPanels() {
+      const panels = {
+        appointment: document.getElementById("panel-appointment"),
+        grievance: document.getElementById("panel-grievance"),
+        notices: document.getElementById("panel-notices")
+      };
+      Object.entries(panels).forEach(([id, el]) => {
+        if (id === activeCitizenTab) {
+          el.classList.remove("hidden");
+          el.classList.add("grid");
+        } else {
+          el.classList.add("hidden");
+          el.classList.remove("grid");
+        }
+      });
+    }
+
+    function renderCitizenControls() {
+      ["apt-unit", "grv-unit", "notice-unit"].forEach((id) => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = "";
+        reportUnits.forEach((u) => {
+          const opt = document.createElement("option");
+          opt.value = u.id;
+          opt.textContent = u[currentLang];
+          sel.appendChild(opt);
+        });
+        if (prev) sel.value = prev;
+      });
+
+      const slotSel = document.getElementById("apt-slot");
+      const prevSlot = slotSel.value;
+      slotSel.innerHTML = "";
+      aptSlots.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s[currentLang];
+        slotSel.appendChild(opt);
+      });
+      if (prevSlot) slotSel.value = prevSlot;
+
+      const grvCatSel = document.getElementById("grv-category");
+      const prevCat = grvCatSel.value;
+      grvCatSel.innerHTML = "";
+      grievanceCategories.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c[currentLang];
+        grvCatSel.appendChild(opt);
+      });
+      if (prevCat) grvCatSel.value = prevCat;
+
+      const aptDate = document.getElementById("apt-date");
+      if (!aptDate.value) {
+        aptDate.value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function renderAppointments() {
+      const list = document.getElementById("apt-list");
+      document.getElementById("apt-count-badge").textContent = bookedAppointments.length;
+      if (bookedAppointments.length === 0) {
+        list.innerHTML = `<div class="rounded-xl border border-dashed border-stone-200 bg-stone-50 p-6 text-center text-sm text-stone-500">${translations[currentLang].aptEmpty}</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      bookedAppointments.forEach((a) => {
+        const u = reportUnits.find((x) => x.id === a.unitId);
+        const s = aptSlots.find((x) => x.id === a.slotId);
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-stone-200 bg-stone-50 p-4";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="rounded-md bg-stone-900 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">${a.code}</span>
+              <span class="ml-2 text-xs font-medium text-stone-600">${u ? u[currentLang] : a.unitId}</span>
+              <h4 class="mt-1.5 text-sm font-semibold text-stone-900">${a.name} (${a.phone})</h4>
+            </div>
+            <button type="button" data-apt-id="${a.id}" class="del-apt-btn rounded-lg px-2 py-1 text-xs font-medium text-stone-500 hover:bg-stone-200 hover:text-stone-900">${translations[currentLang].reportDeleteBtn}</button>
+          </div>
+          <p class="mt-1.5 text-xs text-stone-600">${a.purpose}</p>
+          <div class="mt-2 text-[11px] font-medium text-stone-500">${a.date} • ${s ? s[currentLang] : a.slotId}</div>
+        `;
+        list.appendChild(card);
+      });
+      list.querySelectorAll(".del-apt-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          bookedAppointments = bookedAppointments.filter((x) => x.id !== b.getAttribute("data-apt-id"));
+          saveCitizenData();
+          renderAppointments();
+        });
+      });
+    }
+
+    function renderGrievances() {
+      const list = document.getElementById("grv-list");
+      document.getElementById("grv-count-badge").textContent = submittedGrievances.length;
+      if (submittedGrievances.length === 0) {
+        list.innerHTML = `<div class="rounded-xl border border-dashed border-stone-200 bg-stone-50 p-6 text-center text-sm text-stone-500">${translations[currentLang].grvEmpty}</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      submittedGrievances.forEach((g) => {
+        const u = reportUnits.find((x) => x.id === g.unitId);
+        const c = grievanceCategories.find((x) => x.id === g.catId);
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-stone-200 bg-stone-50 p-4";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="rounded-md bg-stone-900 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">${g.code}</span>
+              <span class="ml-2 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">${translations[currentLang].grvStatusReceived}</span>
+              <div class="mt-1.5 text-xs font-semibold text-stone-800">${u ? u[currentLang] : g.unitId} • ${c ? c[currentLang] : g.catId}</div>
+            </div>
+            <button type="button" data-grv-id="${g.id}" class="del-grv-btn rounded-lg px-2 py-1 text-xs font-medium text-stone-500 hover:bg-stone-200 hover:text-stone-900">${translations[currentLang].reportDeleteBtn}</button>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-stone-600">${g.details}</p>
+          <div class="mt-2 text-[11px] text-stone-500">${g.name || (currentLang === "am" ? "ስም ያልተገለጸ" : "Anonymous")} • ${g.date}</div>
+        `;
+        list.appendChild(card);
+      });
+      list.querySelectorAll(".del-grv-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          submittedGrievances = submittedGrievances.filter((x) => x.id !== b.getAttribute("data-grv-id"));
+          saveCitizenData();
+          renderGrievances();
+        });
+      });
+    }
+
+    function renderNotices() {
+      const list = document.getElementById("notice-list");
+      document.getElementById("notice-count-badge").textContent = publicNotices.length;
+      if (publicNotices.length === 0) {
+        list.innerHTML = `<div class="rounded-xl border border-dashed border-stone-200 bg-stone-50 p-6 text-center text-sm text-stone-500">${translations[currentLang].noticeEmpty}</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      publicNotices.forEach((n) => {
+        const u = reportUnits.find((x) => x.id === n.unitId);
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-stone-200 bg-stone-50 p-4";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-medium text-stone-500">${u ? u[currentLang] : n.unitId} • ${n.date}</span>
+              <h4 class="mt-1 text-sm font-semibold text-stone-900">${n.title}</h4>
+            </div>
+            <button type="button" data-notice-id="${n.id}" class="del-notice-btn rounded-lg px-2 py-1 text-xs font-medium text-stone-500 hover:bg-stone-200 hover:text-stone-900">${translations[currentLang].reportDeleteBtn}</button>
+          </div>
+          <p class="mt-1.5 text-xs leading-relaxed text-stone-600">${n.body}</p>
+        `;
+        list.appendChild(card);
+      });
+      list.querySelectorAll(".del-notice-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          publicNotices = publicNotices.filter((x) => x.id !== b.getAttribute("data-notice-id"));
+          saveCitizenData();
+          renderNotices();
+        });
+      });
+    }
+
+    document.getElementById("appointment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = "APT-" + String(Math.floor(1000 + Math.random() * 9000));
+      bookedAppointments.unshift({
+        id: "apt-" + Date.now(),
+        code,
+        unitId: document.getElementById("apt-unit").value,
+        date: document.getElementById("apt-date").value,
+        slotId: document.getElementById("apt-slot").value,
+        name: document.getElementById("apt-name").value.trim(),
+        phone: document.getElementById("apt-phone").value.trim(),
+        purpose: document.getElementById("apt-purpose").value.trim()
+      });
+      saveCitizenData();
+      renderAppointments();
+      showToast(translations[currentLang].aptToastSuccess + ` (${code})`);
+      e.target.reset();
+      document.getElementById("apt-date").value = new Date().toISOString().slice(0, 10);
+    });
+
+    document.getElementById("grievance-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = "GRV-" + String(Math.floor(1000 + Math.random() * 9000));
+      submittedGrievances.unshift({
+        id: "grv-" + Date.now(),
+        code,
+        unitId: document.getElementById("grv-unit").value,
+        catId: document.getElementById("grv-category").value,
+        name: document.getElementById("grv-name").value.trim(),
+        phone: document.getElementById("grv-phone").value.trim(),
+        details: document.getElementById("grv-details").value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveCitizenData();
+      renderGrievances();
+      showToast(translations[currentLang].grvToastSuccess + ` (${code})`);
+      e.target.reset();
+    });
+
+    document.getElementById("notice-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      publicNotices.unshift({
+        id: "not-" + Date.now(),
+        unitId: document.getElementById("notice-unit").value,
+        title: document.getElementById("notice-title").value.trim(),
+        body: document.getElementById("notice-body").value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveCitizenData();
+      renderNotices();
+      showToast(translations[currentLang].noticeToastSuccess);
+      e.target.reset();
+    });
+
+
+
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+      document.getElementById("mobile-menu").classList.toggle("hidden");
+    });
+
+    document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        document.getElementById("mobile-menu").classList.add("hidden");
+      });
+    });
+
+    document.getElementById("close-modal-btn").addEventListener("click", closeServiceModal);
+    document.getElementById("modal-close-secondary").addEventListener("click", closeServiceModal);
+    document.getElementById("service-modal").addEventListener("click", (e) => {
+      if (e.target.id === "service-modal") closeServiceModal();
+    });
+
+    document.getElementById("contact-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      showToast(translations[currentLang].toastSuccess);
+      e.target.reset();
+    });
+
+    renderAll();
+    updateFaydaUI();
+  </script>
+</body>
+</html>
